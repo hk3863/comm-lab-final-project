@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DVD Room · Hyein Kim</title>
+  <link rel="stylesheet" href="dvd-demo/style.css">
+  <script src="dvd-demo/script.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>DVD Room</h1>
+      <p>Hyein Kim</p>
+    </header>
+
+    <div class="room">
+      <div class="scene">
+        <img class="room-image" src="dvd-demo/assets/night-room.png" width="1536" height="1024" alt="An illustrated television lighting up a dark room and DVD cabinet.">
+        <div class="screen bio" id="screen">
+          <h2 id="screen-title">Hi, I’m Hyein.</h2>
+          <p id="screen-bio">NYU Abu Dhabi student. I make interactive stories and love the ritual of watching DVDs.</p>
+          <a class="project-view" id="project-view" data-base="projects/" data-previews="dvd-demo/assets/" target="_blank" rel="noopener" hidden>
+            <img id="project-preview" alt="">
+          </a>
+        </div>
+        <button type="button" class="tray" id="tray" aria-label="DVD player slot" aria-disabled="true" tabindex="-1"></button>
+        <div class="collection" role="group" aria-label="Choose a DVD">
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 01</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 02</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 03</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 04</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dvd-controls">
+      <div class="controls">
+        <p id="status" role="status">Drag a DVD into the slot. Keyboard users can focus a DVD and press Enter to insert it.</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

@@ -1,0 +1,229 @@
+:root {
+  color-scheme: dark;
+  font-family: Georgia, serif;
+  color: #f2ecdf;
+  background: #1a1b21;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+main { position: relative; min-height: 100svh; isolation: isolate; }
+header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: clamp(12px, 3vw, 28px);
+  gap: 12px;
+  pointer-events: none;
+}
+header h1, header p { font-size: clamp(1.3rem, 2.8vw, 1.9rem); font-weight: 400; line-height: 1; }
+header h1, header p { padding: 4px 8px; }
+button { color: inherit; font: inherit; }
+button:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 3px; }
+
+.room {
+  --scene-height: min(66.6667vw, calc(100svh - 72px));
+  --floor-start: calc(50% + var(--scene-height) * .382);
+  --floor-end: calc(50% + var(--scene-height) * .391);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    #191a20 0 var(--floor-start),
+    #090909 var(--floor-start) var(--floor-end),
+    #28272d var(--floor-end),
+    #2c2b31 calc(50% + var(--scene-height) * .5)
+  );
+}
+.scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, calc(var(--scene-height) * 1.5));
+  transform: translate(-50%, -50%);
+}
+.room-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Blend the outer wall and floor into the page without fading the furniture. */
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+/* Keep both overlays anchored to the same coordinate space as the illustration. */
+.screen {
+  position: absolute;
+  inset: 13% 33% 51% 33%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .45em;
+  padding: 8px;
+  border-radius: 4% / 7%;
+  z-index: 2;
+  color: #f3f8ff;
+  text-align: center;
+  animation: power-on 220ms ease-out;
+}
+.screen h2 { max-width: min(91%, 78vw); font-size: clamp(1.2rem, 3.1vw, 2.6rem); font-weight: 400; line-height: 1.1; }
+.screen:not(.bio) {
+  inset: 10.9% 32.5% 49.45% 32.5%;
+  border-radius: 6% / 7%;
+  /* Match the bowed top and bottom edges of the illustrated CRT glass. */
+  clip-path: shape(
+    from 50% 1%,
+    curve to 96% 4.1% with 69% 1% / 91% 2%,
+    curve to 99.1% 9.5% with 98.2% 5.1% / 99% 6.8%,
+    curve to 99.1% 92% with 100% 26% / 100% 72%,
+    curve to 95.6% 97.6% with 99.1% 95.2% / 98.1% 97%,
+    curve to 50% 99% with 90% 99% / 70% 99.5%,
+    curve to 4.4% 97.6% with 30% 99.5% / 10% 99%,
+    curve to .9% 92% with 1.9% 97% / .9% 95.2%,
+    curve to .9% 9.5% with 0% 72% / 0% 26%,
+    curve to 4% 4.1% with 1% 6.8% / 1.8% 5.1%,
+    curve to 50% 1% with 9% 2% / 31% 1%,
+    close
+  );
+}
+.project-view {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #181b23;
+}
+.project-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-view::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 56%, #101a2b12 78%, #101a2b48 100%);
+  content: "";
+}
+.project-view:focus-visible { outline-offset: -5px; }
+.tray {
+  position: absolute;
+  z-index: 2;
+  left: 41.4%;
+  top: 66.7%;
+  width: 17.2%;
+  height: 5.6%;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+}
+.tray[aria-disabled="false"] { cursor: pointer; }
+.tray.ready, .tray:focus-visible { outline: 2px solid #ffefd1; outline-offset: -5px; }
+.tray.over { background: #ffefd199; }
+.tray.occupied:not(.ejecting)::before {
+  position: absolute;
+  inset: 43% 19%;
+  border-radius: 99px;
+  background: linear-gradient(#fff9ed, #a1a09b);
+  box-shadow: 0 0 5px #fff3d643;
+  content: "";
+}
+.tray.occupied:not(.ejecting):hover::before { background: #fff9ed; }
+
+/* The discs share the illustration's coordinates so they stay on the shelf as the room scales. */
+.collection {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  width: min(52%, 420px);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2px, 1.1vw, 12px);
+}
+/* Keep player announcements available to screen readers without a visible caption. */
+.dvd-controls {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.disc {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.disc img {
+  display: block;
+  width: min(100%, calc(var(--scene-height) * .1), 84px);
+  pointer-events: none;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+.disc:nth-child(2) img { rotate: 70deg; }
+.disc:nth-child(3) img { rotate: 145deg; }
+.disc:nth-child(4) img { rotate: 220deg; }
+.disc:disabled { cursor: default; }
+.disc.in-player img, .disc.dragging img { opacity: .3; }
+.disc span { color: #e8effa; font-size: .69rem; white-space: nowrap; }
+@keyframes power-on { from { opacity: .1; } to { opacity: 1; } }
+
+@media (max-width: 600px) {
+  .screen { gap: .2em; padding: 4px; }
+  .screen h2 { font-size: clamp(.88rem, 4vw, 1.2rem); }
+  .disc { padding: 2px 0; gap: 0; }
+  .disc span { font-size: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+  .disc img { transition: none; }
+}
+
+.tray.ejecting::after {
+  position: absolute;
+  inset: 46% 9% -55%;
+  content: "";
+  z-index: 1;
+  background: #302a26;
+  border: 1px solid #5b5147;
+  border-radius: 0 0 35% 35% / 0 0 25% 25%;
+  transform-origin: top;
+  animation: open-tray 720ms ease both;
+}
+.disc-in-flight {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 3px #3027205c);
+}
+@keyframes open-tray {
+  0%, 100% { transform: scaleY(0); }
+  28%, 68% { transform: scaleY(1); }
+}
+
+.screen.bio h2 { font-size: clamp(.9rem, 2.6vw, 2.25rem); }
+.screen.bio p {
+  max-width: 33ch;
+  font-size: clamp(.625rem, 1.25vw, 1rem);
+  line-height: 1.18;
+}
+@media (max-width: 370px) {
+  .screen.bio { padding: 2px 4px; }
+  .screen.bio h2 { font-size: .85rem; }
+  .screen.bio p { font-size: .6rem; }
+}

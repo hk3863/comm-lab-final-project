@@ -1,0 +1,746 @@
+/* ============================================================
+   THE HEIST: how this file is organised
+     1. basics
+     2. part 1 + 2: dim table, title, flashlight
+     3. part 3: the movie, the frame, choice screen, credits, notes
+     4. scene 7: the pin board
+   ============================================================ */
+
+
+/* ---------- 1. basics ---------- */
+
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: Georgia, serif;
+  text-align: center;
+  overflow: hidden; /* no scrollbars, every page fits the window */
+}
+
+/* the hidden attribute has to win over the display rules below
+   (https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/hidden) */
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font-family: inherit; /* buttons don't use the page font by default */
+  cursor: pointer;
+}
+
+/* black screen that fades in and out between the big parts.
+   pointer-events: none lets clicks go through it
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events) */
+#fader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s; /* smooth change (https://developer.mozilla.org/en-US/docs/Web/CSS/transition) */
+  z-index: 100; /* on top of everything (https://developer.mozilla.org/en-US/docs/Web/CSS/z-index) */
+}
+
+#fader.on {
+  opacity: 1;
+}
+
+
+/* ---------- 2. PART 1 + 2: dim table, title, flashlight ---------- */
+
+/* --x and --y follow the mouse (script.js sets them), they are css variables
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) */
+#intro {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: black;
+  --x: 50%;
+  --y: 50%;
+}
+
+/* both table layers use the same picture.
+   "center / cover" fills the whole screen without stretching it
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/background-size#cover) */
+.bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("assets/opening_page_bg.png") center / cover no-repeat;
+}
+
+/* the dim table. brightness() makes it darker, 1 is normal
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/filter)
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/brightness) */
+#bgDim {
+  filter: brightness(0.28) saturate(0.8);
+  transition: filter 1.4s;
+}
+
+/* once the flashlight is on, everything outside the beam gets even darker */
+#intro.dark #bgDim {
+  filter: brightness(0.1) saturate(0.8);
+}
+
+/* a bright copy of the table that you only see inside the flashlight circle.
+   mask-image hides everything that is transparent in the mask, a radial-gradient circle
+   that follows the mouse (the -webkit- version is for Safari)
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image)
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient)
+   vmax = 1% of the longer side of the window (https://developer.mozilla.org/en-US/docs/Web/CSS/length#vmax) */
+#bgLit {
+  opacity: 0;
+  transition: opacity 1.4s;
+  -webkit-mask-image: radial-gradient(circle 15vmax at var(--x) var(--y), black 0%, rgba(0, 0, 0, 0.8) 40%, transparent 100%);
+  mask-image: radial-gradient(circle 15vmax at var(--x) var(--y), black 0%, rgba(0, 0, 0, 0.8) 40%, transparent 100%);
+}
+
+#intro.dark {
+  cursor: crosshair; /* https://developer.mozilla.org/en-US/docs/Web/CSS/cursor */
+}
+
+#intro.dark #bgLit {
+  opacity: 1;
+}
+
+/* the title, names and start button, centered with flexbox
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox) */
+#titleBox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 1s;
+}
+
+/* script.js adds "gone" when Start is clicked, so the writing fades away */
+#titleBox.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* vmin = 1% of the shorter side of the window, so the text scales with the screen
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/length#vmin)
+   letter-spacing (https://developer.mozilla.org/en-US/docs/Web/CSS/letter-spacing)
+   text-shadow (https://developer.mozilla.org/en-US/docs/Web/CSS/text-shadow) */
+#titleBox h1 {
+  margin: 0;
+  font-size: 11vmin;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #efe5c9;
+  text-shadow: 0 0 2vmin black, 0 0 6vmin black;
+}
+
+#names {
+  margin: 2vmin 0 6vmin 0;
+  font-size: 2.4vmin;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  color: #d8cba8;
+  text-shadow: 0 0 1.5vmin black;
+}
+
+#startBtn {
+  padding: 1.4vmin 5vmin;
+  font-size: 2.6vmin;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #efe5c9;
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid #efe5c9;
+  transition: background 0.3s, color 0.3s;
+}
+
+#startBtn:hover {
+  background: #efe5c9;
+  color: #1a120e;
+}
+
+/* the small text at the bottom, it fades in when the flashlight turns on */
+#hint {
+  position: absolute;
+  bottom: 4vh;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  font-size: 2vmin;
+  font-style: italic;
+  color: #d8cba8;
+  text-shadow: 0 0 1vmin black;
+  opacity: 0;
+  transition: opacity 1.4s;
+  pointer-events: none;
+}
+
+#intro.dark #hint {
+  opacity: 0.9;
+}
+
+/* the countdown gets redder as time passes.
+   the 7s comes from --secs, set by script.js, and var(--secs, 7s) means "use 7s if it isn't set"
+   linear = same speed the whole time (https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function) */
+#timerBox {
+  position: absolute;
+  top: 4vh;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 1s;
+  pointer-events: none;
+}
+
+#intro.dark #timerBox {
+  opacity: 1;
+}
+
+#timerNum {
+  font-family: "Courier New", monospace;
+  font-size: 6vmin;
+  color: #efe5c9;
+  text-shadow: 0 0 1vmin black;
+  transition: color var(--secs, 7s) linear;
+}
+
+#timerBar {
+  width: 26vmin;
+  height: 0.7vmin;
+  margin: 1vmin auto 0 auto;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* the bar shrinks from full to empty while it turns red */
+#timerFill {
+  width: 100%;
+  height: 100%;
+  background: #efe5c9;
+  transition: width var(--secs, 7s) linear, background var(--secs, 7s) linear;
+}
+
+#timerBox.running #timerNum {
+  color: #ff2a1a;
+}
+
+#timerBox.running #timerFill {
+  width: 0;
+  background: #ff2a1a;
+}
+
+
+/* ---------- 3. PART 3: the mini movie ---------- */
+
+#movie {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b0807;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the stage is as big as it can be while keeping the shape of the frame picture (1671 x 941).
+   --u is 1% of the stage width, so everything inside is sized with calc(var(--u) * something)
+   and scales together with the frame.
+   min() picks the smaller of two values (https://developer.mozilla.org/en-US/docs/Web/CSS/min)
+   calc() does math with units (https://developer.mozilla.org/en-US/docs/Web/CSS/calc) */
+#stage {
+  position: relative;
+  --u: calc(min(100vw, 100vh * 1.7758) / 100);
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 56.31);
+}
+
+/* the see-through hole in VideoFrame.png. the video and everything on screen goes here.
+   it is placed with percentages so it lines up with the frame at any size.
+   overflow: hidden cuts off anything that sticks out (like the credits before they roll in) */
+#screen {
+  position: absolute;
+  left: 4.67%;
+  top: 5.95%;
+  width: 90.6%;
+  height: 86.3%;
+  background: black;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* the frame picture goes on top of the screen, clicks go through it */
+#frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* object-fit: contain shows the whole video without cutting or stretching it
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit) */
+#film {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+}
+
+/* a black layer on top of the video (used for the choice screen and the credits).
+   .show makes it appear, the fade comes from the transition */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+
+.overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* choice screen */
+#choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#choicePrompt {
+  margin: 0 0 calc(var(--u) * 1.6) 0;
+  font-size: calc(var(--u) * 1.7);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #e8dcc4;
+}
+
+/* gap puts space between the cards (https://developer.mozilla.org/en-US/docs/Web/CSS/gap) */
+#choiceCards {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 3);
+}
+
+/* every character card. filter: brightness() is what darkens or brightens the whole card */
+.card {
+  width: calc(var(--u) * 15);
+  padding: 0;
+  background: none;
+  border: none;
+  color: #f2e6c4;
+  filter: brightness(0.85);
+  transition: filter 0.45s, transform 0.45s;
+}
+
+/* aspect-ratio keeps the picture 4 wide : 5 tall (https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio)
+   object-fit: cover fills that shape and crops the extra, object-position: top keeps the faces
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/object-position)
+   box-shadow (https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow) */
+.card .photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+  border: calc(var(--u) * 0.5) solid #efe3c8;
+  box-sizing: border-box;
+  box-shadow: 0 0 calc(var(--u) * 1.5) rgba(0, 0, 0, 0.8);
+}
+
+/* the name is hidden until you hover, then slides up smoothly.
+   translateY moves it up or down (https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/translateY) */
+.card .name {
+  display: block;
+  margin-top: calc(var(--u) * 0.9);
+  font-size: calc(var(--u) * 1.6);
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transform: translateY(calc(var(--u) * -0.8));
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* hovering the row darkens every card, then the hovered card goes bright again.
+   (:hover https://developer.mozilla.org/en-US/docs/Web/CSS/:hover)
+   (:focus-visible is the same thing for keyboard users https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible) */
+#choiceCards:hover .card {
+  filter: brightness(0.22);
+}
+
+#choiceCards .card:hover,
+#choiceCards .card:focus-visible {
+  filter: brightness(1.15);
+  transform: scale(1.04);
+  outline: none;
+}
+
+.card:hover .name,
+.card:focus-visible .name {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* two-option scenes: no pictures, just two text buttons that are always readable */
+#choiceCards.options {
+  gap: calc(var(--u) * 5);
+}
+
+#choiceCards.options .card {
+  width: auto;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 3.5);
+  border: 2px solid #efe3c8;
+  background: rgba(239, 227, 200, 0.06);
+}
+
+#choiceCards.options .name {
+  margin-top: 0;
+  font-size: calc(var(--u) * 2);
+  opacity: 1;
+  transform: none;
+}
+
+/* credits */
+#credits {
+  overflow: hidden;
+}
+
+/* the credits start just below the screen (top: 100%) and the animation moves them up */
+#creditsRoll {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #e8dcc4;
+  font-size: calc(var(--u) * 2.2);
+  line-height: 1.6;
+}
+
+#creditsRoll h2 {
+  margin: 0 0 calc(var(--u) * 4) 0;
+  font-size: calc(var(--u) * 6);
+  letter-spacing: 0.25em;
+}
+
+#creditsRoll p {
+  margin: 0 0 calc(var(--u) * 4) 0;
+}
+
+#creditsRoll .small {
+  margin-bottom: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 1.4);
+  font-style: italic;
+  letter-spacing: 0.2em;
+  color: #a89c80;
+}
+
+/* the animation runs once and stays at the end (forwards).
+   --rollTime and --travel are set by script.js (how long and how far)
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/animation)
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes) */
+#creditsRoll.rolling {
+  animation: roll var(--rollTime, 9s) linear forwards;
+}
+
+@keyframes roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--travel, 1000px) * -1)); }
+}
+
+/* investigator note that gets written on screen. rotate() tilts it like a real paper note
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/rotate) */
+#note {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  right: calc(var(--u) * 2.5);
+  width: calc(var(--u) * 24);
+  padding: calc(var(--u) * 1.3);
+  box-sizing: border-box;
+  background: #f2e6c4;
+  color: #2a1f16;
+  text-align: left;
+  font-family: "Courier New", monospace;
+  font-size: calc(var(--u) * 1.15);
+  line-height: 1.4;
+  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.5) rgba(0, 0, 0, 0.7);
+  transform: rotate(2.2deg) translateY(calc(var(--u) * -1));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s, transform 0.5s;
+  z-index: 3;
+}
+
+#note.show {
+  opacity: 1;
+  transform: rotate(2.2deg);
+}
+
+#note .label {
+  margin-bottom: calc(var(--u) * 0.6);
+  font-size: calc(var(--u) * 0.85);
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  color: #8c1d18;
+}
+
+/* only shows if the browser blocks the video from starting by itself */
+#tapPlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* centers it (https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/translate) */
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+  font-size: calc(var(--u) * 1.8);
+  color: #f2e6c4;
+  background: rgba(0, 0, 0, 0.8);
+  border: 2px solid #f2e6c4;
+  z-index: 4;
+}
+
+/* skip buttons sit on the bottom of the frame, one on each side (justify-content: space-between) */
+#skipBar {
+  position: absolute;
+  left: 0;
+  bottom: 0.8%;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 0 6.5%;
+  z-index: 6;
+}
+
+#skipBar button {
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 1.1);
+  font-family: "Courier New", monospace;
+  font-size: calc(var(--u) * 1.05);
+  color: #f2e6c4;
+  background: rgba(30, 16, 12, 0.88);
+  border: 1px solid #f2e6c4;
+}
+
+/* :not(:disabled) so a greyed out button doesn't react to the mouse
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/:not) */
+#skipBar button:hover:not(:disabled) {
+  background: #f2e6c4;
+  color: #1e100c;
+}
+
+#skipBar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+
+/* ---------- 4. SCENE 7: the pin board ---------- */
+
+/* the cork look is made only with css: a brown color with several tiny dotted gradients on top,
+   and a dark edge (vignette) from the last gradient
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/background-image#gradients) */
+#board {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #a97b4f;
+  background-image:
+    radial-gradient(rgba(60, 35, 15, 0.35) 1px, transparent 1.5px),
+    radial-gradient(rgba(255, 220, 170, 0.18) 1px, transparent 1.5px),
+    radial-gradient(ellipse at center, transparent 40%, rgba(30, 15, 5, 0.65) 100%);
+  background-size: 7px 7px, 11px 11px, 100% 100%;
+}
+
+#boardTitle {
+  position: absolute;
+  top: 2.2vh;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+  margin: 0;
+  padding: 0.6vh 2.4vh;
+  font-family: "Courier New", monospace;
+  font-size: 2.6vh;
+  letter-spacing: 0.2em;
+  color: #2a1f16;
+  background: #f2e6c4;
+  box-shadow: 0 0.4vh 1.2vh rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+
+/* the svg with the red strings covers the whole board, behind the cards.
+   drop-shadow() gives the strings a small shadow
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/drop-shadow) */
+#strings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#strings line {
+  stroke: #b3151a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+/* the three columns, spread out evenly (justify-content: space-around) */
+#cols {
+  position: absolute;
+  top: 10vh;
+  left: 8vw;
+  width: 84vw;
+  height: 77vh;
+  display: flex;
+  justify-content: space-around;
+  z-index: 2;
+}
+
+/* space-between pushes the picture to the top and the mission to the bottom, the notes sit in the middle */
+.col {
+  width: 26vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* everything on the board starts invisible, script.js adds "show" one at a time */
+.pinned {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.pinned.show {
+  opacity: 1;
+}
+
+/* red pin at the top of every card. ::before makes an extra element inside the card
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/::before) */
+.pinned::before {
+  content: "";
+  position: absolute;
+  top: -0.8vh;
+  left: 50%;
+  width: 1.8vh;
+  height: 1.8vh;
+  margin-left: -0.9vh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7a6e, #b3151a 60%, #5a0a0d);
+  box-shadow: 0 0.3vh 0.5vh rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+
+.polaroid {
+  width: 15vh;
+  padding: 1vh 1vh 0.8vh 1vh;
+  background: #f4ecd8;
+  box-shadow: 0 0.5vh 1.2vh rgba(0, 0, 0, 0.55);
+  transform: rotate(-2deg);
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+}
+
+.polaroid span {
+  display: block;
+  margin-top: 0.6vh;
+  font-family: "Courier New", monospace;
+  font-size: 1.8vh;
+  font-weight: bold;
+  color: #2a1f16;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6vh;
+}
+
+.pnote {
+  width: 22vw;
+  max-width: 34vh;
+  padding: 1.4vh 1.2vh 1vh 1.2vh;
+  box-sizing: border-box;
+  background: #f2e6c4;
+  color: #2a1f16;
+  text-align: left;
+  font-family: "Courier New", monospace;
+  font-size: 1.45vh;
+  line-height: 1.35;
+  box-shadow: 0 0.4vh 1vh rgba(0, 0, 0, 0.5);
+}
+
+/* every other note is tilted the other way so they look pinned by hand
+   (:nth-child https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-child) */
+.pnote:nth-child(odd) {
+  transform: rotate(1.6deg);
+}
+
+.pnote:nth-child(even) {
+  transform: rotate(-1.4deg);
+}
+
+.mission {
+  padding: 1.2vh 1.6vh;
+  max-width: 24vw;
+  background: #8c1d18;
+  color: #f6e9d0;
+  font-family: "Courier New", monospace;
+  font-size: 1.8vh;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  box-shadow: 0 0.5vh 1.2vh rgba(0, 0, 0, 0.55);
+  border: 0.3vh dashed rgba(246, 233, 208, 0.7);
+}
+
+#restartBtn {
+  position: absolute;
+  bottom: 1.8vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.8vh 4vh;
+  font-size: 2.2vh;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #f2e6c4;
+  background: rgba(30, 16, 12, 0.9);
+  border: 2px solid #f2e6c4;
+  z-index: 4;
+}
+
+#restartBtn:hover {
+  background: #f2e6c4;
+  color: #1e100c;
+}

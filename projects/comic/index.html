@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Flip Away</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="panels.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="intro.css">
+  <link rel="stylesheet" href="story.css">
+</head>
+<body id="top">
+  <!-- Opening book animation (styles in intro.css, movement in animations.js) -->
+  <div class="intro" id="intro" role="dialog" aria-label="One Flip Away book cover">
+    <div class="book-stage">
+      <div class="book" id="book">
+        <div class="book-shadow"></div>
+
+        <!-- The page that stays on the right when the book is open -->
+        <div class="base-page">
+          <div class="lines"></div>
+          <p class="page-note">Scroll to begin &darr;</p>
+        </div>
+
+        <!-- Leaf 1: the cover (it flips first) -->
+        <div class="leaf cover">
+          <div class="face front">
+            <div class="cover-frame"></div>
+            <h2 class="cover-title">One Flip Away</h2>
+            <p class="cover-sub">A journey through NYU Abu Dhabi</p>
+            <div class="shade"></div>
+          </div>
+          <div class="face back"><div class="shade"></div></div>
+        </div>
+
+        <!-- Leaves 2 to 4: pages that flip after the cover -->
+        <div class="leaf">
+          <div class="face front"><div class="lines"></div><div class="shade"></div></div>
+          <div class="face back"><div class="lines"></div><div class="shade"></div></div>
+        </div>
+        <div class="leaf">
+          <div class="face front"><div class="lines"></div><div class="shade"></div></div>
+          <div class="face back"><div class="lines"></div><div class="shade"></div></div>
+        </div>
+        <div class="leaf">
+          <div class="face front"><div class="lines"></div><div class="shade"></div></div>
+          <div class="face back">
+            <div class="lines"></div>
+            <p class="page-note">One brochure.<br>One flip.</p>
+            <div class="shade"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="intro-open" id="introOpen" type="button">Open the book</button>
+    <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
+  </div>
+
+  <header class="site-header">
+    <h1>One Flip Away</h1>
+    <p>A journey through NYU Abu Dhabi, one page at a time.</p>
+  </header>
+  <nav class="story-toolbar" aria-label="Reading controls" hidden>
+    <p id="storyProgress" role="status" aria-live="polite">Chapter 1 of 4 · The invitation</p>
+    <button id="showAll" type="button">Show all panels</button>
+    <button id="restartStory" type="button">Restart story</button>
+  </nav>
+  <main>
+    <section class="comic-grid" aria-label="One Flip Away comic panels">
+      <div class="panel">
+        <img src="assets/panel-02.png" alt="The student is surprised as his textbook and brochure slip onto the desk." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 1</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-03.png" alt="He opens the NYU Abu Dhabi brochure and studies the campus information." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 2</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-04.png" alt="The brochure seems to pull him into its campus scenes." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 3</p>
+        <div class="story-choice" data-gate="enter" hidden>
+          <p class="choice-label">The invitation</p>
+          <p>The campus feels almost close enough to touch.</p>
+          <button type="button" data-action="enter">Open the brochure <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-05.png" alt="He imagines himself among the palm trees on campus." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 4</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-06.png" alt="He arrives at the campus gate and celebrates being there." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 5</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-07.png" alt="The page begins to fade as he wonders whether he belongs." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 6</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-08.png" alt="He explores the D2 dining hall and notices the food options." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 7</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-09.png" alt="Layla sits beside him and introduces herself." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 8</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-10.png" alt="He looks around the library, amazed by the shelves and floating sculptures." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 9</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-11.png" alt="He gets stuck on a problem set while Layla encourages him that nobody does it alone." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 10</p>
+        <div class="story-choice" data-gate="help" hidden>
+          <p class="choice-label">You don't have to do it alone</p>
+          <p>The problem isn't getting any easier. What will you do?</p>
+          <div class="choice-buttons">
+            <button type="button" class="secondary" data-action="alone">Keep trying alone</button>
+            <button type="button" data-action="help">Ask Layla</button>
+          </div>
+          <p class="choice-response" data-response="alone" role="status" hidden>Another attempt. The same dead end. Maybe asking is how I move forward.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-13.png" alt="Layla reassures him that they can solve the problem together." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 11</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-14.png" alt="He looks up at the skylight and takes a breath." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 12</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-15.png" alt="Later, he and Layla celebrate finishing their work." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 13</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-16.png" alt="The page begins to close as he calls out to Layla." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 14</p>
+        <div class="story-choice" data-gate="close" hidden>
+          <p class="choice-label">Before the page turns</p>
+          <p>You can leave this place. What will you take with you?</p>
+          <div class="choice-buttons">
+            <button type="button" class="secondary" data-action="linger">One more moment</button>
+            <button type="button" data-action="close">Close the brochure</button>
+          </div>
+          <p class="choice-response" data-response="linger" role="status" hidden>The place was new. The feeling of being understood was what I wanted to keep.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-17.png" alt="He closes the brochure, feeling that he belongs where people solve things together." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 15</p>
+      </div>
+
+      <div class="panel">
+        <img src="assets/panel-01.png" alt="Late at night, he returns to studying and faces another difficult problem." loading="lazy" decoding="async">
+        <p class="panel-caption">Panel 16</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>One Flip Away · A sixteen-panel comic</p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script src="story.js"></script>
+  <!-- Animation: GSAP + ScrollTrigger (load order matters), then our own file -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
+  <script src="animations.js"></script>
+</body>
+</html>
