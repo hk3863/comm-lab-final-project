@@ -227,3 +227,36 @@ button:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 3px; }
   .screen.bio h2 { font-size: .85rem; }
   .screen.bio p { font-size: .6rem; }
 }
+
+.screen.loading-disc {
+  background: #0b1019;
+}
+.screen.loading-disc > * { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-view:not([hidden]) { animation: power-on 240ms ease-out; }
+}
+
+.project-note {
+  position: absolute;
+  top: 25svh;
+  right: 4%;
+  width: 22%;
+  color: #e6e8ef;
+}
+.project-note h2 {
+  font-size: clamp(1.2rem, 2vw, 2rem);
+  font-weight: 400;
+  margin-bottom: .55em;
+}
+.project-note p { font-size: clamp(.95rem, 1.35vw, 1.2rem); line-height: 1.55; }
+
+@media (max-width: 850px) {
+  body:has(.project-note:not([hidden])) main { min-height: min(100svh, calc(66.6667vw + 110px)); }
+  body:has(.project-note:not([hidden])) .room { --scene-height: min(66.6667vw, calc(100svh - 110px)); }
+  .project-note {
+    position: static;
+    width: min(calc(100% - 40px), 36rem);
+    margin: 0 auto;
+    padding: 1rem 0 2rem;
+  }
+}

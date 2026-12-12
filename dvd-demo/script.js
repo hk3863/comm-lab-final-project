@@ -1,8 +1,8 @@
 const projects = [
-  { title: 'POV: You’re D2 Food', folder: 'food' },
-  { title: 'One Flip Away', folder: 'comic' },
-  { title: 'Plenty of Time', folder: 'sound' },
-  { title: 'The Heist', folder: 'heist' },
+  { title: 'POV: You’re D2 Food', folder: 'food', note: 'This short film imagines lunch from the perspective of the food. After watching, you decide what to eat and what to throw away.' },
+  { title: 'One Flip Away', folder: 'comic', note: 'Open a brochure and ask Layla for help. Each action reveals the next part of this interactive comic.' },
+  { title: 'Plenty of Time', folder: 'sound', note: 'This interactive sound story follows the days before an exam. Typing, turning pages, and room sounds make the deadline feel closer.' },
+  { title: 'The Heist', folder: 'heist', note: 'This branching film starts with a flashlight search against the clock. What you choose to investigate shapes the scenes you see.' },
 ];
 const discs = [...document.querySelectorAll('.disc')];
 const tray = document.querySelector('#tray');
@@ -13,9 +13,39 @@ const screenBio = document.querySelector('#screen-bio');
 const projectView = document.querySelector('#project-view');
 const projectPreview = document.querySelector('#project-preview');
 
+const projectNote = document.querySelector('#project-note');
+const noteTitle = document.querySelector('#note-title');
+const noteCopy = document.querySelector('#note-copy');
+const noteAccessible = document.querySelector('#note-accessible');
+let typing;
+
+function showNote(project) {
+  noteTitle.textContent = project.title;
+  noteAccessible.textContent = project.note;
+  projectNote.hidden = false;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    noteCopy.textContent = project.note;
+    return;
+  }
+
+  let length = 0;
+  typing = window.setInterval(() => {
+    noteCopy.textContent = project.note.slice(0, ++length);
+    if (length === project.note.length) window.clearInterval(typing);
+  }, 22);
+}
+
+function hideNote() {
+  window.clearInterval(typing);
+  projectNote.hidden = true;
+  noteCopy.textContent = '';
+}
+
 let drag = null;
 let loaded = null;
 let ejecting = false;
+let inserting = false;
 
 function update() {
   discs.forEach((disc, index) => {
@@ -36,7 +66,20 @@ function update() {
   projectView.hidden = showingBio;
 }
 
-function insertDisc(index) {
+async function insertDisc(index, dropPoint) {
+  if (loaded !== null || inserting) return;
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    inserting = true;
+    screen.classList.add('loading-disc');
+    status.textContent = 'Loading DVD…';
+    try {
+      await animateInsertion(discs[index], dropPoint);
+    } finally {
+      screen.classList.remove('loading-disc');
+      inserting = false;
+    }
+  }
   loaded = index;
   const project = projects[index];
   projectView.href = `${projectView.dataset.base}${project.folder}/index.html`;
@@ -45,7 +88,36 @@ function insertDisc(index) {
   projectPreview.src = `${projectView.dataset.previews}preview-${project.folder}.webp`;
   status.textContent = `${project.title} preview is on the TV. Open the preview to visit the project, or select the slot to eject.`;
   update();
+  showNote(project);
   tray.focus();
+}
+
+async function animateInsertion(disc, dropPoint) {
+  const image = disc.querySelector('img');
+  const bounds = image.getBoundingClientRect();
+  const slot = tray.getBoundingClientRect();
+  const x = (dropPoint?.clientX ?? bounds.left + bounds.width / 2) - bounds.width / 2;
+  const y = (dropPoint?.clientY ?? bounds.top + bounds.height / 2) - bounds.height / 2;
+  const dx = slot.left + (slot.width - bounds.width) / 2 - x;
+  const dy = slot.top + (slot.height - bounds.height) / 2 - y;
+  const preview = makeDiscPreview(image, bounds.width);
+  preview.style.left = `${x}px`;
+  preview.style.top = `${y}px`;
+  disc.classList.add('dragging');
+  tray.classList.add('ready');
+
+  try {
+    await preview.animate([
+      { transform: 'scale(1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy + slot.height * .15}px) scale(.82, .34)`, opacity: 1, offset: .48 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.72, .04)`, opacity: 0, offset: .75 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.72, .04)`, opacity: 0 },
+    ], { duration: 600, easing: 'ease-in-out' }).finished;
+  } finally {
+    preview.remove();
+    disc.classList.remove('dragging');
+    tray.classList.remove('ready');
+  }
 }
 
 async function ejectDisc() {
@@ -55,6 +127,7 @@ async function ejectDisc() {
   const disc = discs[ejected];
   const returnFocus = document.activeElement === tray;
   ejecting = true;
+  hideNote();
   screen.hidden = true;
   projectPreview.removeAttribute('src');
   status.textContent = 'Ejecting DVD…';
@@ -139,12 +212,12 @@ function finishDrag(event) {
   preview?.remove();
   disc.classList.remove('dragging');
   tray.classList.remove('ready', 'over');
-  if (preview && event.type === 'pointerup' && isOverSlot(event)) insertDisc(index);
+  if (preview && event.type === 'pointerup' && isOverSlot(event)) insertDisc(index, event);
 }
 
 discs.forEach((disc, index) => {
   disc.addEventListener('pointerdown', (event) => {
-    if (loaded !== null || drag || event.button !== 0) return;
+    if (loaded !== null || inserting || drag || event.button !== 0) return;
     event.preventDefault();
     drag = { disc, index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
     disc.setPointerCapture(event.pointerId);
