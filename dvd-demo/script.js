@@ -32,6 +32,7 @@ function showNote(project) {
   let length = 0;
   typing = window.setInterval(() => {
     noteCopy.textContent = project.note.slice(0, ++length);
+    if (length % 3 === 1 && !/\s/.test(project.note[length - 1])) playScreenSound(true);
     if (length === project.note.length) window.clearInterval(typing);
   }, 22);
 }
@@ -66,8 +67,89 @@ function update() {
   projectView.hidden = showingBio;
 }
 
+let playerAudio;
+
+async function playPlayerSound(insertingDisc) {
+  try {
+    playerAudio ??= new AudioContext();
+    if (playerAudio.state === 'suspended') await playerAudio.resume();
+    const time = playerAudio.currentTime;
+    const duration = insertingDisc ? .035 : .075;
+    const buffer = playerAudio.createBuffer(1, Math.ceil(playerAudio.sampleRate * duration), playerAudio.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = (Math.random() * 2 - 1) * Math.exp(-5 * i / samples.length);
+    }
+
+    const click = playerAudio.createBufferSource();
+    const filter = playerAudio.createBiquadFilter();
+    const volume = playerAudio.createGain();
+    click.buffer = buffer;
+    filter.type = 'lowpass';
+    filter.frequency.value = insertingDisc ? 1800 : 850;
+    volume.gain.value = insertingDisc ? .21 : .31;
+    click.connect(filter).connect(volume).connect(playerAudio.destination);
+    click.start(time + (insertingDisc ? .23 : .1));
+
+    if (insertingDisc) {
+      const motor = playerAudio.createOscillator();
+      const envelope = playerAudio.createGain();
+      motor.type = 'triangle';
+      motor.frequency.setValueAtTime(105, time + .26);
+      motor.frequency.exponentialRampToValueAtTime(175, time + .43);
+      envelope.gain.setValueAtTime(.0001, time + .26);
+      envelope.gain.exponentialRampToValueAtTime(.044, time + .33);
+      envelope.gain.exponentialRampToValueAtTime(.0001, time + .59);
+      motor.connect(envelope).connect(playerAudio.destination);
+      motor.start(time + .26);
+      motor.stop(time + .6);
+    }
+  } catch {
+    // Audio availability should never interrupt the DVD interaction.
+  }
+}
+
+function playScreenSound(typingKey) {
+  if (playerAudio?.state !== 'running') return;
+
+  const time = playerAudio.currentTime;
+  const sound = playerAudio.createOscillator();
+  const volume = playerAudio.createGain();
+  const duration = typingKey ? .026 : .29;
+  sound.type = typingKey ? 'triangle' : 'sine';
+  sound.frequency.setValueAtTime(typingKey ? 460 + Math.random() * 180 : 95, time);
+  sound.frequency.exponentialRampToValueAtTime(typingKey ? 160 : 210, time + duration);
+  volume.gain.setValueAtTime(.0001, time);
+  volume.gain.exponentialRampToValueAtTime(typingKey ? .047 : .082, time + (typingKey ? .003 : .035));
+  volume.gain.exponentialRampToValueAtTime(.0001, time + duration);
+  sound.connect(volume).connect(playerAudio.destination);
+  sound.start(time);
+  sound.stop(time + duration);
+
+  if (!typingKey) {
+    // A short burst of static marks the moment the TV picks up the picture.
+    const length = Math.ceil(playerAudio.sampleRate * .16);
+    const staticBuffer = playerAudio.createBuffer(1, length, playerAudio.sampleRate);
+    const samples = staticBuffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      samples[i] = (Math.random() * 2 - 1) * Math.exp(-5 * i / length);
+    }
+
+    const staticSound = playerAudio.createBufferSource();
+    const filter = playerAudio.createBiquadFilter();
+    const staticVolume = playerAudio.createGain();
+    staticSound.buffer = staticBuffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = 1500;
+    staticVolume.gain.value = .18;
+    staticSound.connect(filter).connect(staticVolume).connect(playerAudio.destination);
+    staticSound.start(time);
+  }
+}
+
 async function insertDisc(index, dropPoint) {
   if (loaded !== null || inserting) return;
+  void playPlayerSound(true);
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     inserting = true;
@@ -88,6 +170,7 @@ async function insertDisc(index, dropPoint) {
   projectPreview.src = `${projectView.dataset.previews}preview-${project.folder}.webp`;
   status.textContent = `${project.title} preview is on the TV. Open the preview to visit the project, or select the slot to eject.`;
   update();
+  playScreenSound(false);
   showNote(project);
   tray.focus();
 }
@@ -122,6 +205,7 @@ async function animateInsertion(disc, dropPoint) {
 
 async function ejectDisc() {
   if (loaded === null || ejecting) return;
+  void playPlayerSound(false);
 
   const ejected = loaded;
   const disc = discs[ejected];
