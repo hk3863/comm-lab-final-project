@@ -322,3 +322,17 @@ window.addEventListener('pointermove', moveDisc);
 window.addEventListener('pointerup', finishDrag);
 window.addEventListener('pointercancel', finishDrag);
 tray.addEventListener('click', ejectDisc);
+
+const crtLight = document.querySelector('.crt-light');
+if (window.gsap && crtLight) {
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.fromTo(crtLight, { yPercent: -65, opacity: .12 }, {
+      yPercent: 65,
+      opacity: .08,
+      duration: 5,
+      repeat: -1,
+      repeatDelay: 1.2,
+      ease: 'none',
+    });
+  });
+}

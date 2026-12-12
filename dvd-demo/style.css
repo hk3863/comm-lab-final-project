@@ -142,11 +142,13 @@ button:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 3px; }
 .collection {
   position: absolute;
   left: 50%;
-  bottom: 11%;
+  top: 75.7%;
+  bottom: 10.6%;
   width: min(52%, 420px);
   transform: translateX(-50%);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
   gap: clamp(2px, 1.1vw, 12px);
 }
 /* Keep player announcements available to screen readers without a visible caption. */
@@ -161,8 +163,8 @@ button:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 3px; }
 .disc {
   display: grid;
   justify-items: center;
-  gap: 3px;
-  padding: 3px;
+  gap: 1px;
+  padding: 0;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -171,7 +173,7 @@ button:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 3px; }
 }
 .disc img {
   display: block;
-  width: min(100%, calc(var(--scene-height) * .1), 84px);
+  width: min(100%, calc(var(--scene-height) * .082), 76px);
   pointer-events: none;
   transition: transform 180ms ease, opacity 180ms ease;
 }
@@ -180,14 +182,16 @@ button:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 3px; }
 .disc:nth-child(4) img { rotate: 220deg; }
 .disc:disabled { cursor: default; }
 .disc.in-player img, .disc.dragging img { opacity: .3; }
-.disc span { color: #e8effa; font-size: .69rem; white-space: nowrap; }
+.disc span { color: #e8effa; font-size: clamp(.56rem, calc(var(--scene-height) * .015), .74rem); line-height: 1.05; text-align: center; text-wrap: balance; }
 @keyframes power-on { from { opacity: .1; } to { opacity: 1; } }
 
 @media (max-width: 600px) {
   .screen { gap: .2em; padding: 4px; }
   .screen h2 { font-size: clamp(.88rem, 4vw, 1.2rem); }
-  .disc { padding: 2px 0; gap: 0; }
-  .disc span { font-size: .6rem; }
+  .disc { gap: 0; }
+  .collection { width: min(57%, 420px); grid-template-columns: 1.3fr 1fr 1fr .82fr; gap: 2px; }
+  .disc img { width: min(100%, calc(var(--scene-height) * .057)); }
+  .disc span { font-size: clamp(.48rem, 2.35vw, .65rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .screen { animation: none; }
@@ -338,8 +342,8 @@ a:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 2px; }
   body > main > header:has(.owner-entry) { flex-wrap: wrap; }
   .owner-props { padding-inline: 0; }
 }
-.owner-props a:first-child img { rotate: -6deg; }
-.owner-props a:last-child img { rotate: 5deg; }
+.owner-props a:first-child { rotate: -6deg; }
+.owner-props a:last-child { rotate: 5deg; }
 
 .owner-props {
   position: absolute;
@@ -362,3 +366,102 @@ a:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 2px; }
   }
   .owner-props img { width: clamp(110px, 26vw, 150px); }
 }
+
+.guestbook-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(780px, calc(100% - 48px));
+  margin: 6rem auto 3rem;
+  border: .45rem solid #634234;
+  border-radius: 9px;
+  color: #34251c;
+  background: #f4e5c7;
+  box-shadow: 0 15px 35px #110c09ad;
+  line-height: 1.45;
+}
+.guestbook-leaf { min-width: 0; padding: clamp(1rem, 4vw, 2.8rem); }
+.guestbook-leaf:first-child { background: linear-gradient(90deg, transparent 91%, #ae876a35); }
+.guestbook-leaf h1 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400; }
+.guestbook-leaf h2 { font-size: 1.55rem; font-weight: 400; }
+.guestbook-kicker { color: #674938; font-size: .85em; }
+.guestbook-leaf > * + * { margin-top: .75rem; }
+.guestbook-links { display: flex; flex-wrap: wrap; gap: .45rem .8rem; font-style: normal; }
+.guestbook-links a { color: #68402e; text-underline-offset: .2em; }
+.guestbook-form { border-left: 1px solid #ad8d71; }
+.guestbook-form label { display: block; font-weight: 700; }
+.guestbook-form label small { font-weight: 400; }
+.guestbook-form input, .guestbook-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: .3rem;
+  padding: .4rem;
+  border: 1px solid #a78468;
+  border-radius: 3px;
+  background: #fbf1dc;
+  color: inherit;
+  font: inherit;
+}
+.guestbook-form textarea { resize: vertical; }
+.guestbook-form button {
+  min-height: 44px;
+  padding: .5rem .8rem;
+  border: 0;
+  border-radius: 3px;
+  color: #fff3d9;
+  background: #634234;
+  cursor: pointer;
+}
+.guestbook-form button:hover { background: #4d3025; }
+.guestbook-form p { font-size: .85em; }
+.guestbook-spread :focus-visible { outline: 2px solid #68402e; outline-offset: 3px; }
+@media (max-width: 760px), (orientation: portrait) {
+  .guestbook-spread { margin: 0 auto 2rem; }
+}
+@media (max-width: 600px) {
+  .guestbook-spread { grid-template-columns: 1fr; width: calc(100% - 28px); }
+  .guestbook-form { border-top: 1px solid #ad8d71; border-left: 0; }
+}
+
+.study > header { align-items: center; }
+.study > header a { display: block; border-radius: 4px; }
+.study > header a img { display: block; width: clamp(98px, 11vw, 154px); height: auto; }
+.study > header a:hover img, .study > header a:focus-visible img { filter: brightness(1.15); }
+
+.study > header a, .owner-props a { position: relative; }
+.study-label-overlay {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  transform: translate(-50%, -50%);
+  color: #30221e;
+  font-family: "Special Elite", "Courier New", monospace;
+  font-size: clamp(.59rem, 1.12vw, .91rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+.study-label-overlay.sign-label { top: 57%; }
+.study-label-overlay.guestbook-label { top: 45%; left: 53%; }
+
+.screen { overflow: hidden; }
+.crt-light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(175deg, transparent 34%, #d6ebff 50%, transparent 66%);
+}
+.screen.loading-disc .crt-light { visibility: hidden; }
+
+.guestbook-spread { font-family: "Caveat", Georgia, serif; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.2; }
+.guestbook-leaf h1,
+.guestbook-leaf h2,
+.guestbook-leaf .study-signature {
+  font-family: "Caveat", Georgia, serif;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.guestbook-leaf h1 { font-size: clamp(2.45rem, 5vw, 4rem); }
+.guestbook-leaf h2 { font-size: clamp(1.9rem, 3.2vw, 2.65rem); }
+.guestbook-leaf .study-signature { font-size: 1.75rem; font-style: normal; }

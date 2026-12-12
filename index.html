@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DVD Room · Hyein Kim</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;display=swap">
   <link rel="stylesheet" href="dvd-demo/style.css">
+  <script src="dvd-demo/assets/gsap.min.js" defer></script>
   <script src="dvd-demo/script.js" defer></script>
 </head>
 <body>
@@ -26,20 +28,21 @@
           <a class="project-view" id="project-view" data-base="projects/" data-previews="dvd-demo/assets/" target="_blank" rel="noopener" hidden>
             <img id="project-preview" alt="">
           </a>
+          <span class="crt-light" aria-hidden="true"></span>
         </div>
         <button type="button" class="tray" id="tray" aria-label="DVD player slot" aria-disabled="true" tabindex="-1"></button>
         <div class="collection" role="group" aria-label="Choose a DVD">
-          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 01</span></button>
-          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 02</span></button>
-          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 03</span></button>
-          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>DVD 04</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>POV: You&#39;re D2 Food</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>One Flip Away</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>Plenty of Time</span></button>
+          <button type="button" class="disc"><img src="dvd-demo/assets/dvd.png" alt="" draggable="false"><span>The Heist</span></button>
         </div>
       </div>
     </div>
 
 <nav class="owner-props" aria-label="Owner’s study">
-          <a href="about.html"><img src="dvd-demo/assets/owner-note.png" alt="Read a note from Hyein, the room owner" width="260" height="175"></a>
-          <a href="contact.html"><img src="dvd-demo/assets/owner-guestbook.png" alt="Open the guestbook to contact Hyein" width="260" height="175"></a>
+          <a href="about.html"><img src="dvd-demo/assets/study-note.png" alt="" width="260" height="175"><span class="study-label-overlay note-label">Owner&#39;s note</span></a>
+          <a href="contact.html"><img src="dvd-demo/assets/study-guestbook.png" alt="" width="260" height="175"><span class="study-label-overlay guestbook-label">Guestbook</span></a>
         </nav>
     <div class="dvd-controls">
       <div class="controls">

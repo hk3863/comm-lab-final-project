@@ -4,25 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guestbook · DVD Room</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&amp;family=Special+Elite&amp;display=swap">
   <link rel="stylesheet" href="dvd-demo/style.css">
 </head>
-<body class="study">
+<body class="study guestbook-page">
   <header>
-    <a class="room-back" href="index.html">← DVD Room</a>
-    <nav class="study-nav" aria-label="Owner’s study"><a href="about.html">About the owner →</a></nav>
+    <a class="room-back" href="index.html"><img src="dvd-demo/assets/study-sign.png" alt="" width="260" height="175"><span class="study-label-overlay sign-label">← DVD Room</span></a>
+    <nav class="study-nav" aria-label="Owner’s study"><a href="about.html"><img src="dvd-demo/assets/study-note.png" alt="" width="260" height="175"><span class="study-label-overlay note-label">Owner&#39;s note</span></a></nav>
   </header>
   <main class="study-main">
     <img class="study-room" src="dvd-demo/assets/minimal-study.png" width="1536" height="1024" alt="">
-    <article class="study-note study-guestbook" aria-labelledby="guestbook-title">
-      <p class="study-label">Contact the owner</p>
-      <h1 id="guestbook-title">The guestbook</h1>
-      <p>Before you go, think of a DVD you’d add to the shelf. What would you choose, and why?</p>
-      <details>
-        <summary>Open the guestbook</summary>
-        <p>I’d love to hear what you’d put on the shelf. You can find me on GitHub.</p>
-        <a href="https://github.com/hk3863">Find Hyein on GitHub ↗</a>
-      </details>
+    <article class="guestbook-spread" aria-labelledby="guestbook-title">
+      <div class="guestbook-leaf">
+        <p class="guestbook-kicker">DVD Room · Visitors’ book</p>
+        <h1 id="guestbook-title">The guestbook</h1>
+        <p>Which DVD would you leave on the shelf, and why? I’d love to hear what you’d pick.</p>
+        <p class="study-signature">Hyein</p>
+        <address class="guestbook-links">
+          <a href="mailto:hk3863@nyu.edu">hk3863@nyu.edu</a>
+          <a href="https://www.linkedin.com/in/hyein-kim1016/">LinkedIn ↗</a>
+          <a href="https://github.com/hk3863">GitHub ↗</a>
+        </address>
+      </div>
+      <form class="guestbook-leaf guestbook-form" id="guestbook-form">
+        <h2>Leave a note</h2>
+        <label for="visitor-name">Your name <small>(optional)</small></label>
+        <input id="visitor-name" name="name" autocomplete="name" maxlength="80">
+        <label for="visitor-note">Your note</label>
+        <textarea id="visitor-note" name="note" rows="4" maxlength="800" required></textarea>
+        <button type="submit">Open email draft ↗</button>
+        <p>The note opens in your email app for you to send.</p>
+      </form>
     </article>
   </main>
+  <script>
+    document.querySelector('#guestbook-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fields = new FormData(event.currentTarget);
+      const name = fields.get('name').trim();
+      const note = fields.get('note').trim();
+      const message = document.querySelector('#visitor-note');
+      if (!note) {
+        message.setCustomValidity('Write a note before opening your email draft.');
+        message.reportValidity();
+        return;
+      }
+
+      const body = name ? note + '\n\n' + name : note;
+      window.location.href = 'mailto:hk3863@nyu.edu?subject=DVD%20Room%20guestbook&body=' + encodeURIComponent(body);
+    });
+    document.querySelector('#visitor-note').addEventListener('input', (event) => {
+      event.currentTarget.setCustomValidity('');
+    });
+  </script>
 </body>
 </html>
