@@ -465,3 +465,48 @@ a:focus-visible { outline: 2px solid #e1f0ff; outline-offset: 2px; }
 .guestbook-leaf h1 { font-size: clamp(2.45rem, 5vw, 4rem); }
 .guestbook-leaf h2 { font-size: clamp(1.9rem, 3.2vw, 2.65rem); }
 .guestbook-leaf .study-signature { font-size: 1.75rem; font-style: normal; }
+
+/* On phones, keep the TV and slot anchored to the artwork but give the discs real layout space. */
+@media (max-width: 760px) {
+  body > main:has(.owner-props),
+  body:has(.project-note:not([hidden])) main:has(.owner-props) { min-height: 0; }
+  main:has(.owner-props) > .room {
+    position: relative;
+    overflow: visible;
+    background: none;
+  }
+  main:has(.owner-props) .scene {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    transform: none;
+  }
+  main:has(.owner-props) .room-image {
+    mask-image: linear-gradient(#000 90%, transparent);
+    mask-composite: add;
+  }
+  main:has(.owner-props) .screen { top: 7.25vw; bottom: auto; height: 26.43vw; }
+  main:has(.owner-props) .screen.bio { top: 8vw; height: 25.33vw; }
+  main:has(.owner-props) .tray { top: 44.47vw; height: max(24px, 3.73vw); transform: translateY(min(0px, calc((3.73vw - 24px) / 2))); }
+  main:has(.owner-props) .collection {
+    position: static;
+    width: min(calc(100% - 24px), 520px);
+    margin: .35rem auto 0;
+    transform: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .25rem;
+  }
+  main:has(.owner-props) .disc { min-height: 68px; padding: .3rem .15rem; align-content: start; gap: .3rem; }
+  main:has(.owner-props) .disc img { width: clamp(32px, 10vw, 58px); }
+  main:has(.owner-props) .disc span { font-size: clamp(.72rem, 2.7vw, .95rem); }
+  main:has(.owner-props) .owner-props {
+    position: relative;
+    inset: auto;
+    transform: none;
+    flex-direction: row;
+    justify-content: center;
+    padding: .9rem 0 .65rem;
+  }
+  main:has(.owner-props) .owner-props img { width: clamp(100px, 27vw, 145px); }
+}
